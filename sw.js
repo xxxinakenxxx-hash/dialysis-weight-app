@@ -1,9 +1,10 @@
-const cacheName = "dialysis-weight-app-v1";
+const cacheName = "dialysis-weight-app-v2";
 const assets = [
   "./",
   "./index.html",
+  "./drink.html",
   "./styles.css?v=4",
-  "./quick-fluid.css?v=1",
+  "./quick-fluid.css?v=2",
   "./sheet-sync.css?v=1",
   "./app.js?v=4",
   "./quick-fluid.js?v=1",
