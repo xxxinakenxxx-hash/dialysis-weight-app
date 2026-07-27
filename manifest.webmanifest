@@ -1,0 +1,55 @@
+{
+  "name": "透析体重メモ",
+  "short_name": "透析メモ",
+  "description": "透析体重と飲水量を記録します。",
+  "start_url": "./index.html?page=fluid",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7f6",
+  "theme_color": "#148a78",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "飲水 100ml",
+      "short_name": "100ml",
+      "description": "100mlをすぐ記録します。",
+      "url": "./index.html?quickFluid=100",
+      "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "飲水 150ml",
+      "short_name": "150ml",
+      "description": "150mlをすぐ記録します。",
+      "url": "./index.html?quickFluid=150",
+      "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "飲水 200ml",
+      "short_name": "200ml",
+      "description": "200mlをすぐ記録します。",
+      "url": "./index.html?quickFluid=200",
+      "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "飲水 250ml",
+      "short_name": "250ml",
+      "description": "250mlをすぐ記録します。",
+      "url": "./index.html?quickFluid=250",
+      "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "飲水 300ml",
+      "short_name": "300ml",
+      "description": "300mlをすぐ記録します。",
+      "url": "./index.html?quickFluid=300",
+      "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    }
+  ]
+}
