@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="透析メモ">
+  <rect width="512" height="512" rx="112" fill="#148a78" />
+  <path d="M148 316c0-64 108-171 108-171s108 107 108 171a108 108 0 0 1-216 0Z" fill="#ffffff" opacity="0.96" />
+  <path d="M211 315h90" stroke="#148a78" stroke-width="28" stroke-linecap="round" />
+  <path d="M256 270v90" stroke="#148a78" stroke-width="28" stroke-linecap="round" />
+</svg>
