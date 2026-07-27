@@ -60,16 +60,42 @@
   font-weight: 700;
 }
 
+.home-shortcut-hint {
+  margin: 14px 0 18px;
+}
+
+.shortcut-links {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.shortcut-links a {
+  align-items: center;
+  background: #f0f6f5;
+  border: 1px solid #c9ddda;
+  border-radius: 8px;
+  color: #143f3b;
+  display: flex;
+  font-weight: 800;
+  justify-content: center;
+  min-height: 48px;
+  text-decoration: none;
+}
+
 @media (max-width: 820px) {
   .quick-fluid {
     width: 100%;
   }
 
-  .quick-buttons {
+  .quick-buttons,
+  .shortcut-links {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .quick-buttons button {
+  .quick-buttons button,
+  .shortcut-links a {
     min-height: 54px;
   }
 
