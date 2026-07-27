@@ -74,15 +74,11 @@
     hint.className = "panel home-shortcut-hint";
     hint.innerHTML = `
       <div>
-        <h2>ホーム画面からすぐ記録</h2>
-        <p class="subtext">Chromeのメニューから「ホーム画面に追加」をすると、次から飲水記録を開きやすくなります。</p>
+        <h2>飲水だけ大きく記録</h2>
+        <p class="subtext">次から迷わないように、飲水専用の画面を開けます。</p>
       </div>
-      <div class="shortcut-links" aria-label="飲水量ショートカット">
-        <a href="?quickFluid=100">100 ml</a>
-        <a href="?quickFluid=150">150 ml</a>
-        <a href="?quickFluid=200">200 ml</a>
-        <a href="?quickFluid=250">250 ml</a>
-        <a href="?quickFluid=300">300 ml</a>
+      <div class="shortcut-links" aria-label="飲水専用画面">
+        <a href="drink.html">飲水専用画面を開く</a>
       </div>
     `;
     fluidPage.insertBefore(hint, summary.nextSibling);
