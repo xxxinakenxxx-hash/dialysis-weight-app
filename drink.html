@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#148a78" />
+    <title>飲水記録</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        color-scheme: light;
+        --accent: #148a78;
+        --accent-dark: #0d675a;
+        --bg: #f4f7f6;
+        --card: #ffffff;
+        --line: #d9e2e0;
+        --muted: #64727f;
+        --text: #17212b;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        margin: 0;
+      }
+
+      main {
+        display: grid;
+        gap: 14px;
+        margin: 0 auto;
+        max-width: 560px;
+        min-height: 100vh;
+        padding: 18px;
+      }
+
+      header {
+        align-items: center;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      h1 {
+        font-size: 30px;
+        line-height: 1.1;
+        margin: 0;
+      }
+
+      .total-card,
+      .panel {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 18px;
+      }
+
+      .label {
+        color: var(--muted);
+        display: block;
+        font-size: 15px;
+        margin-bottom: 6px;
+      }
+
+      .total {
+        display: block;
+        font-size: 42px;
+        font-weight: 900;
+        line-height: 1;
+      }
+
+      .buttons {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      button,
+      a {
+        border-radius: 10px;
+        font: inherit;
+      }
+
+      .drink-button {
+        background: var(--accent);
+        border: 0;
+        color: #fff;
+        cursor: pointer;
+        font-size: 26px;
+        font-weight: 900;
+        min-height: 96px;
+      }
+
+      .drink-button:active {
+        background: var(--accent-dark);
+        transform: translateY(1px);
+      }
+
+      .custom-row {
+        display: grid;
+        grid-template-columns: 1fr 112px;
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      input {
+        border: 1px solid #cfdad8;
+        border-radius: 10px;
+        font-size: 24px;
+        min-height: 62px;
+        padding: 10px 14px;
+        width: 100%;
+      }
+
+      .add-custom {
+        background: #e9f3f1;
+        border: 1px solid #bfd7d3;
+        color: #123f39;
+        font-weight: 900;
+      }
+
+      .message {
+        color: var(--accent-dark);
+        font-size: 20px;
+        font-weight: 900;
+        min-height: 30px;
+      }
+
+      .links {
+        display: grid;
+        gap: 10px;
+      }
+
+      .links a {
+        align-items: center;
+        background: #fff;
+        border: 1px solid var(--line);
+        color: var(--accent-dark);
+        display: flex;
+        font-weight: 800;
+        justify-content: center;
+        min-height: 52px;
+        text-decoration: none;
+      }
+
+      @media (max-width: 420px) {
+        main { padding: 14px; }
+        h1 { font-size: 28px; }
+        .drink-button { min-height: 88px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>飲水記録</h1>
+      </header>
+
+      <section class="total-card" aria-live="polite">
+        <span class="label">透析後から</span>
+        <strong id="total" class="total">0 ml</strong>
+      </section>
+
+      <section class="panel">
+        <div class="buttons" aria-label="飲水量">
+          <button class="drink-button" type="button" data-amount="100">100 ml</button>
+          <button class="drink-button" type="button" data-amount="150">150 ml</button>
+          <button class="drink-button" type="button" data-amount="200">200 ml</button>
+          <button class="drink-button" type="button" data-amount="250">250 ml</button>
+          <button class="drink-button" type="button" data-amount="300">300 ml</button>
+          <button class="drink-button" type="button" data-amount="500">500 ml</button>
+        </div>
+        <div class="custom-row">
+          <input id="customAmount" type="number" inputmode="numeric" min="0" step="10" placeholder="ml" />
+          <button id="customSave" class="add-custom" type="button">追加</button>
+        </div>
+      </section>
+
+      <div id="message" class="message"></div>
+
+      <nav class="links" aria-label="移動">
+        <a href="index.html?page=fluid">詳しい飲水ページ</a>
+        <a href="index.html">透析体重メモへ</a>
+      </nav>
+    </main>
+
+    <script>
+      const fluidKey = "dialysisFluidRecords";
+      const resetAtKey = "dialysisFluidResetAt";
+
+      document.querySelectorAll("[data-amount]").forEach((button) => {
+        button.addEventListener("click", () => addDrink(Number(button.dataset.amount)));
+      });
+
+      document.querySelector("#customSave").addEventListener("click", () => {
+        const input = document.querySelector("#customAmount");
+        if (addDrink(Number(input.value))) input.value = "";
+      });
+
+      renderTotal();
+      registerServiceWorker();
+
+      function addDrink(amount) {
+        if (!Number.isFinite(amount) || amount <= 0) {
+          alert("飲水量をmlで入力してください。");
+          return false;
+        }
+
+        const records = loadRecords();
+        records.unshift({
+          id: createId(),
+          date: today(),
+          amount: Math.round(amount),
+          note: "飲水専用画面",
+          createdAt: new Date().toISOString(),
+        });
+        localStorage.setItem(fluidKey, JSON.stringify(records));
+        renderTotal();
+        showMessage(`${Math.round(amount)} ml を記録しました`);
+        return true;
+      }
+
+      function renderTotal() {
+        const resetAt = Number(localStorage.getItem(resetAtKey) || 0);
+        const total = loadRecords()
+          .filter((record) => new Date(record.createdAt || `${record.date}T00:00:00`).getTime() >= resetAt)
+          .reduce((sum, record) => sum + Number(record.amount || 0), 0);
+        document.querySelector("#total").textContent = `${Math.round(total)} ml`;
+      }
+
+      function loadRecords() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(fluidKey) || "[]");
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function showMessage(text) {
+        const message = document.querySelector("#message");
+        message.textContent = text;
+        window.setTimeout(() => {
+          if (message.textContent === text) message.textContent = "";
+        }, 2200);
+      }
+
+      function today() {
+        const date = new Date();
+        return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+      }
+
+      function createId() {
+        if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+        return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      }
+
+      function registerServiceWorker() {
+        if (!("serviceWorker" in navigator)) return;
+        window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+      }
+    </script>
+  </body>
+</html>
