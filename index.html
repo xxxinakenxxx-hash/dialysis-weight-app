@@ -31,6 +31,30 @@
       </nav>
 
       <section id="weightPage" class="page is-active">
+        <form id="recordForm" class="panel" autocomplete="off">
+          <div class="section-head">
+            <h2>今日の記録</h2>
+            <span id="draftStatus" class="draft-status">下書きなし</span>
+          </div>
+
+          <label><span>透析日</span><input id="date" name="date" type="date" required /></label>
+          <label><span>ドライウェイト kg</span><input id="dryWeight" name="dryWeight" type="number" inputmode="decimal" step="0.1" min="0" required /></label>
+          <label><span>除水上限 kg</span><input id="maxRemoval" name="maxRemoval" type="number" inputmode="decimal" step="0.1" min="0" value="3.3" required /></label>
+
+          <div class="grid-2">
+            <label><span>透析前の体重 kg</span><input id="preWeight" name="preWeight" type="number" inputmode="decimal" step="0.1" min="0" required /></label>
+            <label><span>透析後の体重 kg</span><input id="postWeight" name="postWeight" type="number" inputmode="decimal" step="0.1" min="0" required /></label>
+          </div>
+
+          <label><span>メモ</span><textarea id="note" name="note" rows="3" placeholder="例: 外食、飲水量が多め、体調など"></textarea></label>
+
+          <div class="calculation" aria-live="polite">
+            <div><span>前回後からの増加</span><strong id="previewGain">-- kg</strong></div>
+            <div><span>上限オーバー</span><strong id="previewOverLimit">-- kg</strong></div>
+          </div>
+
+          <button id="saveRecord" class="primary" type="submit">保存</button>
+        </form>
         <section class="plan panel" aria-label="次回までの目安">
           <div class="section-head">
             <h2>次回までの目安</h2>
@@ -71,30 +95,6 @@
           <div id="quickFluidMessage" class="quick-message" aria-live="polite"></div>
         </section>
 
-        <form id="recordForm" class="panel" autocomplete="off">
-          <div class="section-head">
-            <h2>今日の記録</h2>
-            <span id="draftStatus" class="draft-status">下書きなし</span>
-          </div>
-
-          <label><span>透析日</span><input id="date" name="date" type="date" required /></label>
-          <label><span>ドライウェイト kg</span><input id="dryWeight" name="dryWeight" type="number" inputmode="decimal" step="0.1" min="0" required /></label>
-          <label><span>除水上限 kg</span><input id="maxRemoval" name="maxRemoval" type="number" inputmode="decimal" step="0.1" min="0" value="3.3" required /></label>
-
-          <div class="grid-2">
-            <label><span>透析前の体重 kg</span><input id="preWeight" name="preWeight" type="number" inputmode="decimal" step="0.1" min="0" required /></label>
-            <label><span>透析後の体重 kg</span><input id="postWeight" name="postWeight" type="number" inputmode="decimal" step="0.1" min="0" required /></label>
-          </div>
-
-          <label><span>メモ</span><textarea id="note" name="note" rows="3" placeholder="例: 外食、飲水量が多め、体調など"></textarea></label>
-
-          <div class="calculation" aria-live="polite">
-            <div><span>前回後からの増加</span><strong id="previewGain">-- kg</strong></div>
-            <div><span>上限オーバー</span><strong id="previewOverLimit">-- kg</strong></div>
-          </div>
-
-          <button id="saveRecord" class="primary" type="submit">保存</button>
-        </form>
 
         <section class="summary" aria-label="最新の記録">
           <div><span>今回の増加量</span><strong id="latestGain">-- kg</strong></div>
