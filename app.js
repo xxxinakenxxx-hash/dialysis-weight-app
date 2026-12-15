@@ -45,6 +45,8 @@ const clearFluidAllButton = document.querySelector("#clearFluidAll");
 
 let records = loadRecords();
 let fluidRecords = loadFluidRecords();
+let editingId = null;
+const saveRecordButton = document.querySelector("#saveRecord");
 
 setInitialFormValues();
 fluidDateInput.value = today();
@@ -78,9 +80,17 @@ form.addEventListener("submit", (event) => {
   }
 
   localStorage.setItem(maxRemovalKey, record.maxRemoval.toFixed(1));
-  records = [record, ...records].sort((a, b) => b.date.localeCompare(a.date));
+  if (editingId) {
+    record.id = editingId;
+    records = records.map((candidate) => (candidate.id === editingId ? record : candidate));
+    editingId = null;
+    saveRecordButton.textContent = "保存";
+  } else {
+    records = [record, ...records];
+    resetFluidCounter();
+  }
+  records = records.sort((a, b) => b.date.localeCompare(a.date));
   saveRecords();
-  resetFluidCounter();
   clearDraft();
   resetFormForNextEntry();
   render();
@@ -111,6 +121,23 @@ fluidForm.addEventListener("submit", (event) => {
 });
 
 recordsBody.addEventListener("click", (event) => {
+  const editButton = event.target.closest("[data-edit-id]");
+  if (editButton) {
+    const record = records.find((candidate) => candidate.id === editButton.dataset.editId);
+    if (!record) return;
+    editingId = record.id;
+    dateInput.value = record.date;
+    dryWeightInput.value = record.dryWeight;
+    maxRemovalInput.value = getMaxRemoval(record);
+    preWeightInput.value = record.preWeight;
+    postWeightInput.value = record.postWeight;
+    noteInput.value = record.note || "";
+    saveRecordButton.textContent = "修正を保存";
+    updatePreview();
+    form.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+
   const button = event.target.closest("[data-delete-id]");
   if (!button) return;
 
@@ -336,7 +363,7 @@ function renderRow(record) {
       <td>${formatKg(record.postWeight)}</td>
       <td>${formatOptionalKg(calcGain(record))}</td>
       <td>${formatKg(calcOverLimit(record))}</td>
-      <td><button class="delete" type="button" data-delete-id="${record.id}">削除</button></td>
+      <td><button class="delete" type="button" data-edit-id="${record.id}">修正</button> <button class="delete" type="button" data-delete-id="${record.id}">削除</button></td>
     </tr>
   `;
 }
