@@ -79,6 +79,26 @@ form.addEventListener("submit", (event) => {
     return;
   }
 
+  const suspicious = [
+    ["ドライウェイト", record.dryWeight],
+    ["透析前の体重", record.preWeight],
+    ["透析後の体重", record.postWeight],
+  ].filter(([, value]) => value < 30 || value > 200);
+  if (suspicious.length || Math.abs(record.preWeight - record.postWeight) > 10) {
+    const detail = suspicious
+      .map(([label, value]) => `${label} ${value}kg（${(value / 10).toFixed(1)}kgの間違いではありませんか）`)
+      .join("\n");
+    if (!confirm(`入力値が通常の範囲から外れています。\n${detail}\nこのまま保存しますか？`)) return;
+  }
+
+  if (!editingId) {
+    const sameDay = records.find((candidate) => candidate.date === record.date);
+    if (sameDay) {
+      if (!confirm(`${record.date} の記録は既にあります。上書きしますか？`)) return;
+      editingId = sameDay.id;
+    }
+  }
+
   localStorage.setItem(maxRemovalKey, record.maxRemoval.toFixed(1));
   if (editingId) {
     record.id = editingId;
@@ -249,7 +269,8 @@ function showPage(pageName) {
 function setInitialFormValues() {
   dateInput.value = today();
   maxRemovalInput.value = localStorage.getItem(maxRemovalKey) || "3.3";
-  nextDateInput.value = localStorage.getItem(nextDateKey) || "";
+  const savedNextDate = localStorage.getItem(nextDateKey) || "";
+  nextDateInput.value = savedNextDate > today() ? savedNextDate : nextDialysisDate();
   fillLastDryWeight();
   restoreDraft();
 }
@@ -357,12 +378,12 @@ function renderRow(record) {
   const noteTitle = record.note ? ` title="${escapeHtml(record.note)}"` : "";
   return `
     <tr${noteTitle}>
-      <td>${escapeHtml(record.date)}</td>
-      <td>${formatKg(record.dryWeight)}</td>
-      <td>${formatKg(record.preWeight)}</td>
-      <td>${formatKg(record.postWeight)}</td>
-      <td>${formatOptionalKg(calcGain(record))}</td>
-      <td>${formatKg(calcOverLimit(record))}</td>
+      <td>${escapeHtml(formatShortDate(record.date))}</td>
+      <td>${roundOne(record.dryWeight).toFixed(1)}</td>
+      <td>${roundOne(record.preWeight).toFixed(1)}</td>
+      <td>${roundOne(record.postWeight).toFixed(1)}</td>
+      <td>${Number.isFinite(calcGain(record)) ? calcGain(record).toFixed(1) : "--"}</td>
+      <td>${calcOverLimit(record).toFixed(1)}</td>
       <td><button class="delete" type="button" data-edit-id="${record.id}">修正</button> <button class="delete" type="button" data-delete-id="${record.id}">削除</button></td>
     </tr>
   `;
@@ -518,6 +539,19 @@ function renderPlan() {
   }
 
   planPerDay.textContent = formatKg(allowance / days);
+}
+
+function nextDialysisDate() {
+  const date = new Date(`${today()}T00:00:00`);
+  for (let i = 1; i <= 7; i += 1) {
+    date.setDate(date.getDate() + 1);
+    if ([1, 3, 5].includes(date.getDay())) {
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${date.getFullYear()}-${month}-${day}`;
+    }
+  }
+  return "";
 }
 
 function daysUntil(value) {
