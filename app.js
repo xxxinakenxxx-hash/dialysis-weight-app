@@ -26,6 +26,7 @@ const emptyState = document.querySelector("#emptyState");
 const chart = document.querySelector("#chart");
 const clearAllButton = document.querySelector("#clearAll");
 const exportCsvButton = document.querySelector("#exportCsv");
+const sendToMuseButton = document.querySelector("#sendToMuse");
 const statusMessage = document.querySelector("#statusMessage");
 const draftStatus = document.querySelector("#draftStatus");
 
@@ -182,6 +183,35 @@ exportCsvButton.addEventListener("click", () => {
   link.download = `dialysis-log-${today()}.csv`;
   link.click();
   URL.revokeObjectURL(url);
+});
+
+sendToMuseButton.addEventListener("click", () => {
+  if (!records.length && !fluidRecords.length) {
+    alert("送る記録がありません。");
+    return;
+  }
+
+  const lines = ["【透析体重メモ】"];
+  records.slice(0, 5).forEach((record) => {
+    const gain = calcGain(record);
+    const over = calcOverLimit(record);
+    lines.push(
+      `${formatShortDate(record.date)} DW${roundOne(record.dryWeight).toFixed(1)} 前${roundOne(record.preWeight).toFixed(1)} 後${roundOne(record.postWeight).toFixed(1)}` +
+        (Number.isFinite(gain) ? ` 増加${gain.toFixed(1)}` : "") +
+        (over > 0 ? ` 上限超過${over.toFixed(1)}` : "") +
+        (record.note ? ` ${record.note}` : ""),
+    );
+  });
+
+  const todayFluid = fluidRecords
+    .filter((record) => record.date === today())
+    .reduce((sum, record) => sum + (Number.isFinite(record.amount) ? record.amount : 0), 0);
+  lines.push(`今日の飲水 ${formatMl(todayFluid)}`);
+  lines.push(`次回まで増やせる残り ${planAllowance.textContent}（1日あたり ${planPerDay.textContent}）`);
+
+  const subject = encodeURIComponent(`透析体重メモ ${today()}`);
+  const body = encodeURIComponent(lines.join("\n"));
+  window.location.href = `mailto:inaken@muse.ai?subject=${subject}&body=${body}`;
 });
 
 function showPage(pageName) {
