@@ -1,8 +1,8 @@
 {
-  "name": "飲水記録",
-  "short_name": "飲水記録",
-  "description": "飲水量をすぐ記録します。",
-  "start_url": "./drink.html",
+  "name": "透析体重メモ",
+  "short_name": "透析体重メモ",
+  "description": "透析の体重と飲水を記録します。",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f5f7f6",
@@ -21,14 +21,26 @@
       "short_name": "飲水",
       "description": "飲水記録だけの画面を開きます。",
       "url": "./drink.html",
-      "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+      "icons": [
+        {
+          "src": "./icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
     },
     {
       "name": "透析体重メモ",
       "short_name": "体重",
       "description": "透析体重メモを開きます。",
       "url": "./index.html",
-      "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+      "icons": [
+        {
+          "src": "./icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
     }
   ]
 }
