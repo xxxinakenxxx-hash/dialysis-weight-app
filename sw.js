@@ -1,17 +1,17 @@
-const cacheName = "dialysis-weight-app-v2";
+const cacheName = "dialysis-weight-app-v3";
 const assets = [
   "./",
   "./index.html",
   "./drink.html",
-  "./styles.css?v=4",
+  "./styles.css?v=7",
   "./quick-fluid.css?v=2",
   "./sheet-sync.css?v=1",
-  "./app.js?v=4",
+  "./app.js?v=7",
   "./quick-fluid.js?v=1",
   "./fix-next-date.js?v=2",
   "./sheet-sync.js?v=1",
   "./fluid-shortcuts.js?v=1",
-  "./manifest.webmanifest",
+  "./manifest-v2.webmanifest",
   "./icon.svg"
 ];
 
@@ -32,6 +32,12 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((response) => {
+        const copy = response.clone();
+        caches.open(cacheName).then((cache) => cache.put(event.request, copy));
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
