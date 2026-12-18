@@ -23,6 +23,8 @@
         </div>
         <button id="sendToMuse" class="icon-button" type="button" title="記録をミューズメールへ送る" aria-label="記録をミューズメールへ送る">ミューズへ送る</button>
         <button id="exportCsv" class="icon-button" type="button" title="CSVを書き出す" aria-label="CSVを書き出す">CSV</button>
+        <button id="importCsv" class="icon-button" type="button" title="CSVから記録を戻す" aria-label="CSVから記録を戻す">CSVから戻す</button>
+        <input id="importCsvFile" type="file" accept=".csv,text/csv" hidden />
       </header>
 
       <nav class="tabs" aria-label="記録ページ">
@@ -171,7 +173,7 @@
       </section>
     </main>
 
-    <script src="app.js?v=7"></script>
+    <script src="app.js?v=8"></script>
     <script src="quick-fluid.js?v=1"></script>
     <script src="fix-next-date.js?v=2"></script>
     <script src="sheet-sync.js?v=1"></script>

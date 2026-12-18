@@ -26,6 +26,8 @@ const emptyState = document.querySelector("#emptyState");
 const chart = document.querySelector("#chart");
 const clearAllButton = document.querySelector("#clearAll");
 const exportCsvButton = document.querySelector("#exportCsv");
+const importCsvButton = document.querySelector("#importCsv");
+const importCsvFile = document.querySelector("#importCsvFile");
 const sendToMuseButton = document.querySelector("#sendToMuse");
 const statusMessage = document.querySelector("#statusMessage");
 const draftStatus = document.querySelector("#draftStatus");
@@ -231,6 +233,106 @@ exportCsvButton.addEventListener("click", () => {
   link.click();
   URL.revokeObjectURL(url);
 });
+
+
+importCsvButton.addEventListener("click", () => {
+  importCsvFile.click();
+});
+
+importCsvFile.addEventListener("change", async () => {
+  const file = importCsvFile.files[0];
+  importCsvFile.value = "";
+  if (!file) return;
+  const text = await file.text();
+  const parsed = parseDialysisCsv(text);
+  if (!parsed.records.length && !parsed.fluidRecords.length) {
+    alert("このCSVから記録を読み取れませんでした。");
+    return;
+  }
+  if (!confirm(`体重記録${parsed.records.length}件、飲水記録${parsed.fluidRecords.length}件を読み取りました。今の記録に足して戻しますか？同じ日付・同じ体重の記録は重ねません。`)) return;
+  const existingKeys = new Set(records.map((r) => `${r.date}|${r.preWeight}|${r.postWeight}`));
+  let added = 0;
+  parsed.records.forEach((record) => {
+    const key = `${record.date}|${record.preWeight}|${record.postWeight}`;
+    if (existingKeys.has(key)) return;
+    existingKeys.add(key);
+    records.push(record);
+    added += 1;
+  });
+  records.sort((a, b) => b.date.localeCompare(a.date));
+  const fluidKeys = new Set(fluidRecords.map((r) => `${r.date}|${r.amount}|${r.note || ""}`));
+  let fluidAdded = 0;
+  parsed.fluidRecords.forEach((record) => {
+    const key = `${record.date}|${record.amount}|${record.note || ""}`;
+    if (fluidKeys.has(key)) return;
+    fluidKeys.add(key);
+    fluidRecords.push(record);
+    fluidAdded += 1;
+  });
+  fluidRecords.sort((a, b) => b.date.localeCompare(a.date));
+  saveRecords();
+  saveFluidRecords();
+  render();
+  renderFluid();
+  alert(`戻しました。体重記録${added}件、飲水記録${fluidAdded}件を追加しました。`);
+});
+
+function parseDialysisCsv(text) {
+  const rows = parseCsvRows(text.replace(/^\ufeff/, ""));
+  const result = { records: [], fluidRecords: [] };
+  let section = "";
+  rows.forEach((row) => {
+    if (!row.length || row.every((cell) => cell === "")) return;
+    if (row[0] === "体重記録") { section = "weight"; return; }
+    if (row[0] === "飲水記録") { section = "fluid"; return; }
+    if (row[0] === "日付") return;
+    if (section === "weight" && /^\d{4}-\d{2}-\d{2}$/.test(row[0])) {
+      const record = {
+        id: `import-${row[0]}-${row[3]}-${row[4]}`,
+        date: row[0],
+        dryWeight: Number(row[1]),
+        maxRemoval: Number(row[2]),
+        preWeight: Number(row[3]),
+        postWeight: Number(row[4]),
+        note: row[7] || "",
+      };
+      if ([record.dryWeight, record.maxRemoval, record.preWeight, record.postWeight].every((v) => Number.isFinite(v) && v > 0)) {
+        result.records.push(record);
+      }
+    } else if (section === "fluid" && /^\d{4}-\d{2}-\d{2}$/.test(row[0])) {
+      const amount = Number(row[1]);
+      if (Number.isFinite(amount) && amount > 0) {
+        result.fluidRecords.push({ id: `import-fluid-${row[0]}-${row[1]}-${result.fluidRecords.length}`, date: row[0], amount, note: row[2] || "" });
+      }
+    }
+  });
+  return result;
+}
+
+function parseCsvRows(text) {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { cell += '"'; i += 1; } else { inQuotes = false; }
+      } else { cell += ch; }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ",") {
+      row.push(cell); cell = "";
+    } else if (ch === "\n") {
+      row.push(cell); rows.push(row); row = []; cell = "";
+    } else if (ch !== "\r") {
+      cell += ch;
+    }
+  }
+  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
 
 sendToMuseButton.addEventListener("click", () => {
   if (!records.length && !fluidRecords.length) {
