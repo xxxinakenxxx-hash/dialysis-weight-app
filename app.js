@@ -249,7 +249,6 @@ importCsvFile.addEventListener("change", async () => {
     alert("このCSVから記録を読み取れませんでした。");
     return;
   }
-  if (!confirm(`体重記録${parsed.records.length}件、飲水記録${parsed.fluidRecords.length}件を読み取りました。今の記録に足して戻しますか？同じ日付・同じ体重の記録は重ねません。`)) return;
   const existingKeys = new Set(records.map((r) => `${r.date}|${r.preWeight}|${r.postWeight}`));
   let added = 0;
   parsed.records.forEach((record) => {
