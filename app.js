@@ -63,7 +63,7 @@ tabButtons.forEach((button) => {
 
 form.addEventListener("input", () => {
   updatePreview();
-  saveDraft();
+  if (!editingId) saveDraft();
 });
 
 nextDateInput.addEventListener("input", () => {
@@ -77,7 +77,7 @@ form.addEventListener("submit", (event) => {
   const record = formRecord();
   if (!isValidRecord(record)) {
     alert("透析後の体重まで入力してから保存してください。透析前だけの状態は下書きとして自動保存されています。");
-    saveDraft();
+    if (!editingId) saveDraft();
     return;
   }
 
@@ -102,6 +102,7 @@ form.addEventListener("submit", (event) => {
   }
 
   localStorage.setItem(maxRemovalKey, record.maxRemoval.toFixed(1));
+  const wasEditing = Boolean(editingId);
   if (editingId) {
     record.id = editingId;
     records = records.map((candidate) => (candidate.id === editingId ? record : candidate));
@@ -113,8 +114,14 @@ form.addEventListener("submit", (event) => {
   }
   records = records.sort((a, b) => b.date.localeCompare(a.date));
   saveRecords();
-  clearDraft();
-  resetFormForNextEntry();
+  if (wasEditing) {
+    resetFormForNextEntry();
+    restoreDraft();
+    updateDraftStatus();
+  } else {
+    clearDraft();
+    resetFormForNextEntry();
+  }
   render();
   updatePreview();
 });
